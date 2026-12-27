@@ -1,0 +1,34 @@
+name: ANJIR Launcher Build
+
+on:
+push:
+branches: [main]
+workflow_dispatch:
+
+jobs:
+build:
+runs-on: windows-latest
+
+steps:
+  - name: Download source
+    uses: actions/checkout@v4
+
+  - name: Setup Python
+    uses: actions/setup-python@v5
+    with:
+      python-version: '3.12'
+
+  - name: Extract project
+    run: 7z x -y "anjir (1).zip"
+
+  - name: Install dependencies
+    run: pip install -r requirements.txt
+
+  - name: Build EXE
+    run: pyinstaller --onefile --noconsole --name "ANJIR LAUNCHER" --collect-all minecraft_launcher_lib --collect-all keyring anjir.py
+
+  - name: Upload EXE
+    uses: actions/upload-artifact@v4
+    with:
+      name: ANJIR-LAUNCHER
+      path: dist/ANJIR LAUNCHER.exe
